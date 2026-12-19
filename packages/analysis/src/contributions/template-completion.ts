@@ -46,7 +46,7 @@ function itemsForContext(
 ): CompletionItem[] {
     switch (context.kind) {
         case 'helperOrPathStart': {
-            return startItems(context, jsonDocument);
+            return startItems(context);
         }
         case 'pathContinuation': {
             return pathContinuationItems(context, jsonDocument);
@@ -58,7 +58,7 @@ function itemsForContext(
             return context.nowSlot === 'format' ? nowFormatItems() : nowOffsetItems();
         }
         case 'helperArg': {
-            return [...pathRootItems(), ...helperItems(context)];
+            return [...pathRootItems(), ...helperItems()];
         }
         case 'blockClose': {
             return blockCloseItems(context);
@@ -69,23 +69,19 @@ function itemsForContext(
     }
 }
 
-function startItems(
-    context: TemplateCompletionContext,
-    jsonDocument: JSONDocument,
-): CompletionItem[] {
-    const items: CompletionItem[] = [...helperItems(context), ...pathRootItems()];
+function startItems(context: TemplateCompletionContext): CompletionItem[] {
+    const items: CompletionItem[] = [...helperItems(), ...pathRootItems()];
     if (context.inEachScope) {
         items.push(...dataVariableItems(), thisItem());
     }
-    void jsonDocument;
     return items;
 }
 
-function helperItems(context: TemplateCompletionContext): CompletionItem[] {
-    return ALL_HELPERS.map((spec) => helperItem(spec, context));
+function helperItems(): CompletionItem[] {
+    return ALL_HELPERS.map(helperItem);
 }
 
-function helperItem(spec: HelperSpec, context: TemplateCompletionContext): CompletionItem {
+function helperItem(spec: HelperSpec): CompletionItem {
     const signature = helperSignature(spec);
     return {
         label: spec.name,
@@ -97,7 +93,7 @@ function helperItem(spec: HelperSpec, context: TemplateCompletionContext): Compl
                 '\n',
             ),
         },
-        insertText: helperInsertText(spec, context),
+        insertText: helperInsertText(spec),
         insertTextFormat: InsertTextFormat.Snippet,
     };
 }
@@ -113,7 +109,7 @@ function helperSignature(spec: HelperSpec): string {
 
 // value: a block helper's snippet carries its body and the matching close, so the block is balanced
 // in one keystroke.
-function helperInsertText(spec: HelperSpec, context: TemplateCompletionContext): string {
+function helperInsertText(spec: HelperSpec): string {
     const open = '$'.concat('{');
     const placeholders = spec.args.map((arg, i) => `${open}${i + 1}:${arg.name}}`);
     const argsPart = placeholders.length > 0 ? ` ${placeholders.join(' ')}` : '';
@@ -122,7 +118,6 @@ function helperInsertText(spec: HelperSpec, context: TemplateCompletionContext):
         return `${spec.name}${argsPart}`;
     }
     const bodyStop = `${open}${spec.args.length + 1}:body}`;
-    void context;
     return `${spec.name}${argsPart}}}${bodyStop}{{/${spec.name}`;
 }
 
