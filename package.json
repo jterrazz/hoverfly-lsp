@@ -23,8 +23,9 @@
         "lint:fix": "typescript fix"
     },
     "devDependencies": {
-        "@jterrazz/test": "^19.0.1",
-        "@jterrazz/typescript": "^12.5.0",
+        "@jterrazz/documentation": "^1.0.0",
+        "@jterrazz/test": "^19.3.0",
+        "@jterrazz/typescript": "^13.0.0",
         "@types/node": "^25.9.9",
         "glob": "^13.0.6",
         "vitest": "^5.0.5",
