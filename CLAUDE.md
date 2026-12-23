@@ -18,21 +18,27 @@ one stdio server, four thin editor launchers. This file **routes**; the manual i
 - **Codes are a published API.** Append-only: never reuse or repurpose an `HFxxx`.
 - **`testdata/` is the contract.** A `valid/` fixture must produce zero
   diagnostics; an `invalid/` fixture exactly its one code.
-- **`docs/reference/` is generated.** It is projected from the built analysis library by
-  `npm run docs:diagnostics`; editing it by hand is always wrong.
+- **Two pages of `docs/reference/` are generated**, `diagnostics.md` and
+  `template-reference.md`. They are projected from the built analysis library by
+  `npm run docs:diagnostics`; editing them by hand is always wrong.
 
 ## Where knowledge lives (route here first)
 
-| Working on                                                | Read                                      |
-| --------------------------------------------------------- | ----------------------------------------- |
-| Layers, the analysis library's directories, the launchers | `docs/concepts/architecture.md`           |
-| The toolchain, and which file a change opens              | `docs/guides/develop.md`                  |
-| The suites, the corpus, regenerating goldens              | `docs/guides/test.md`                     |
-| Releasing to npm and the extension registries             | `docs/guides/release.md`                  |
-| The `HFxxx` catalog, helpers, faker types                 | `docs/reference/` (generated)             |
-| Why a behaviour is what it is                             | `research/10-architect-decisions.md`      |
-| Corpus conventions and per-domain counts                  | `testdata/README.md`                      |
-| Adding a rule family; hover content policy                | the READMEs beside the code they describe |
+| Working on                                                | Read                                         |
+| --------------------------------------------------------- | -------------------------------------------- |
+| Layers, the analysis library's directories, the launchers | `docs/concepts/architecture.md`              |
+| The toolchain, and which file a change opens              | `docs/guides/develop.md`                     |
+| The suites, the corpus, regenerating goldens              | `docs/guides/test.md`                        |
+| Releasing to npm                                          | `docs/guides/release.md`                     |
+| Publishing to an extension registry                       | `docs/guides/publish-editors.md`             |
+| What to check in a real editor                            | `docs/guides/manual-qa.md`                   |
+| File names, settings, the command line                    | `docs/reference/configuration.md`            |
+| Why this build differs from the house preset              | `docs/reference/build-exceptions.md`         |
+| The `HFxxx` catalog, helpers, faker types                 | `docs/reference/` (generated)                |
+| Where a rule's proof comes from                           | `docs/concepts/where-the-rules-come-from.md` |
+| Why a behaviour is what it is                             | `research/10-architect-decisions.md`         |
+| Corpus conventions and per-domain counts                  | `testdata/README.md`                         |
+| Adding a rule family; hover content policy                | the READMEs beside the code they describe    |
 
 ## Commands
 
@@ -48,10 +54,10 @@ TEST_UPDATE=1 make test # record the goldens a change moved; review each by hand
 
 ## Standing rules
 
-- **Never edit a generated file.** `docs/reference/*` comes from its generator;
+- **Never edit a generated file.** Those two pages come from their generator;
   change the source and regenerate.
 - **A new code owes five things**, listed once in `docs/guides/develop.md` under
-  "Adding a diagnostic": catalog entry, rule, fixture and golden, unit test,
-  generator prose. CI fails on the last two being skipped.
+  "Add a diagnostic": catalog entry, rule, fixture and golden, unit test,
+  generator prose. The generator refuses a code with no prose.
 - **Cite the decision.** A behavioural change names the decision (`D1` to `D9`) or the
   research report behind it, ideally with the Go source path.

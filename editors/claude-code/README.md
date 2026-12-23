@@ -1,157 +1,70 @@
-# hoverfly-lsp Claude Code plugin
+# Hoverfly for Claude Code
 
-Gives Claude Code real-time diagnostics and code intelligence for Hoverfly JSON simulation
-files (`*.hoverfly.json`, `hoverfly-simulation.json`, and any content-detected simulation).
-After Claude edits a simulation, Claude Code pushes the language server's diagnostics straight
-into its context, so it sees (and can fix) Hoverfly errors in the same turn.
+Claude Code sees the mistakes it makes in a Hoverfly simulation right after it makes them, and can
+correct them in the same turn. You need Node 20 or later.
 
-## What's in here
+## Install
 
-```text
-editors/claude-code/
-├── .claude-plugin/
-│   └── plugin.json     Plugin manifest (name, version, author, lspServers pointer)
-├── .lsp.json           LSP server config consumed by Claude Code
-├── bin/
-│   └── launch.mjs      Launcher that locates and runs the hoverfly-lsp server bundle
-└── README.md
-```
+No marketplace carries this plugin yet, so you load it from a folder.
 
-`.lsp.json` registers one server (`hoverfly`) on the `.json` extension and runs
-`node ${CLAUDE_PLUGIN_ROOT}/bin/launch.mjs --stdio`. `${CLAUDE_PLUGIN_ROOT}` is substituted by
-Claude Code to the plugin's install directory and is also exported to the LSP subprocess.
+1. **Install the server**, and say where it is.
 
-The launcher (`launch.mjs`) resolves the server bundle in this order:
+    ```bash
+    npm install -g @jterrazz/hoverfly-lsp
+    export HOVERFLY_LSP_PATH="$(npm root -g)/@jterrazz/hoverfly-lsp"
+    ```
 
-1. **`$HOVERFLY_LSP_PATH`**: explicit override. Either the bundle (`dist/cli.cjs`) directly or
-   a directory containing it. Use this for dev or to pin a specific build.
-2. **`node_modules`**: an installed `hoverfly-lsp` package, resolved from both the project cwd
-   and the plugin directory. This is the future npm-installed path.
-3. **Repo-relative dev bundle**: `../../../packages/server/dist/cli.cjs`, for running straight
-   from a hoverfly-lsp checkout.
+    The second line matters: the plugin does not look among the packages installed with `-g`. Put it in
+    your shell profile to keep it.
 
-`launch.mjs` is `.mjs` on purpose: it must be an ES module whether it runs from the ESM-typed repo
-(`"type": "module"`) or from Claude Code's plugin cache (no enclosing `package.json`).
+2. **Start Claude Code with the plugin.**
 
-> **Note on distribution.** A marketplace install **copies** the plugin into Claude Code's
-> cache, so resolution path 3 (repo-relative) only applies when the plugin runs in place from
-> the repo. The published plugin must make path 1 or 2 succeed: either bundle the server
-> alongside `bin/` or declare an npm dependency on `hoverfly-lsp` so `node_modules` resolution
-> works in the cache. Until `hoverfly-lsp` is on npm, install with `HOVERFLY_LSP_PATH` set (see
-> below).
+    ```bash
+    git clone https://github.com/jterrazz/hoverfly-lsp.git
+    claude --plugin-dir ./hoverfly-lsp/editors/claude-code
+    ```
 
-## Why it's safe to map all of `.json`
+    The plugin is loaded for this session.
 
-Claude Code's `.lsp.json` only supports single-extension keys; there is no `.hoverfly.json`
-or glob key, so the server is mapped to `.json`. That is intentional: the server
-**content-fingerprints** every file it's handed and returns **empty results** for any JSON that
-isn't a Hoverfly simulation (a root object with `data` and a `meta.schemaVersion` starting with
-`"v"`). So `package.json`, `tsconfig.json`, and friends get **zero** diagnostics; only real
-simulations light up. This was verified end-to-end (see QA below).
+3. **Try it.** Ask Claude to change the status in a simulation whose matcher is `contains`, and to
+   report what the editor tells it. You read:
 
-## Install: local / dev (today)
+    ```text
+    HF201
+    Unknown matcher "contains": Hoverfly
+    panics at match time on unknown matchers
+    ```
 
-Until `hoverfly-lsp` is published to npm, install from a local marketplace and point the
-launcher at your built server bundle.
+Claude Code starts language servers only in a folder you trust.
 
-```bash
-# 1. Build the server bundle once (from the repo root)
-npm run build
+## It sees every JSON file, and speaks about few
 
-# 2. Register this directory as a local marketplace and install the plugin
-claude plugin marketplace add /ABS/PATH/TO/hoverfly-lsp/editors/claude-code
-claude plugin install hoverfly-lsp --scope user
+Claude Code chooses a server by the last extension, so it cannot tell `orders.hoverfly.json` from
+`package.json`. The plugin takes all of `.json`, and `.hfy`. The server then reads the file, and stays
+silent unless it [looks like a simulation](../../docs/reference/configuration.md#which-files-are-checked).
 
-# 3. Tell the launcher where the server bundle is, then start Claude Code
-export HOVERFLY_LSP_PATH=/ABS/PATH/TO/hoverfly-lsp/packages/server/dist/cli.cjs
-claude
-```
+## Where the plugin finds the server
 
-`claude plugin marketplace add` accepts a directory that contains a `.claude-plugin/` with a
-manifest; this plugin directory qualifies. The first time you open a project, Claude Code starts
-LSP servers only after you trust the workspace.
+It tries these in order, and keeps the first that exists:
 
-If you have a global server install (`npm i -g @jterrazz/hoverfly-lsp`, once published), step 3 is
-unnecessary; the launcher finds it via `node_modules`.
+1. `HOVERFLY_LSP_PATH`: the server's folder, or its `dist/cli.cjs`.
+2. `@jterrazz/hoverfly-lsp` in the `node_modules` of your project.
+3. `packages/server/dist/cli.cjs` in this repository, once you have run `npm run build`.
 
-## Install: published marketplace (future)
+If there is none, it stops with `could not locate the language server bundle`.
 
-Once the plugin is on a marketplace and `@jterrazz/hoverfly-lsp` is on npm:
+## What is in this folder
 
-```bash
-npm install -g @jterrazz/hoverfly-lsp   # or add as a project dependency
-claude plugin marketplace add jterrazz/hoverfly-lsp
-claude plugin install hoverfly-lsp
-```
+| File                         | What it does                                     |
+| ---------------------------- | ------------------------------------------------ |
+| `.claude-plugin/plugin.json` | Names the plugin                                 |
+| `.lsp.json`                  | Tells Claude Code which files, and what to start |
+| `bin/launch.mjs`             | Finds the server and starts it                   |
 
-No `HOVERFLY_LSP_PATH` needed: the launcher resolves the npm-installed server.
+The launcher is an `.mjs` file because Claude Code may copy the folder elsewhere. The name alone then
+says it is a module, with no `package.json` around it.
 
-## Verification
+## Next
 
-All commands below were run on this machine (macOS, Claude Code 2.1.173) and pass.
-
-### 1. Manifest validates
-
-```bash
-claude plugin validate ./editors/claude-code --strict
-# prints "Validation passed"
-```
-
-### 2. Server-side contract over the launcher (no Claude needed)
-
-Drive the launcher exactly as Claude Code does (`node bin/launch.mjs --stdio`) with an LSP
-`didOpen` for a broken simulation and for a non-simulation `.json`. Expect diagnostics on the
-first, none on the second:
-
-```bash
-SCRATCH=$(mktemp -d)
-cp testdata/invalid/hf2xx/hf201-unknown-matcher.hoverfly.json "$SCRATCH/broken.hoverfly.json"
-printf '{ "name": "x", "version": "1.0.0" }' > "$SCRATCH/notes.json"
-# (use a minimal LSP stdio client; see the QA checklist for the exact assertions)
-```
-
-Observed result:
-
-```text
-broken.hoverfly.json: 1 diagnostic, HF201 (severity Error)
-  "Unknown matcher \"xform\": Hoverfly panics at match time on unknown matchers"
-notes.json:          published, 0 diagnostics (fingerprint declined)
-launcher exit 0
-```
-
-This path was also confirmed with `HOVERFLY_LSP_PATH` set to both the bundle file and the
-server package directory.
-
-### 3. Real end-to-end inside Claude Code (headless)
-
-With the plugin installed (per dev install above) and `HOVERFLY_LSP_PATH` exported:
-
-```bash
-cd "$SCRATCH"
-claude -p "Edit broken.hoverfly.json: change the response status from 200 to 201 and save. \
-After the edit, report any LSP diagnostics Claude Code surfaced, with code and message verbatim." \
-  --permission-mode acceptEdits --allowedTools "Read,Edit"
-```
-
-Observed: Claude Code surfaced **HF201** with the verbatim message on the `xform` matcher after
-the edit. The same prompt against `notes.json` surfaced **NONE**; fingerprint confirmed quiet.
-
-## QA checklist
-
-- [x] `claude plugin validate ./editors/claude-code --strict` passes.
-- [x] `claude plugin install` reports the plugin enabled; `claude plugin details` lists
-      `LSP servers (1) hoverfly`.
-- [x] Launcher (`node bin/launch.mjs --stdio`) starts the server and reports diagnostics on a
-      broken `*.hoverfly.json` (HF201, Error).
-- [x] Launcher reports **0** diagnostics on a non-simulation `.json` (fingerprint declines).
-- [x] `HOVERFLY_LSP_PATH` override works as both a file path and a directory path.
-- [x] Headless `claude -p` surfaces the HF diagnostic after an edit to a simulation, and stays
-      silent after an edit to a normal `.json`.
-- [ ] **Manual QA: coexistence with another `.json`-mapped LSP plugin.** This environment had
-      `swift-lsp` installed (different extensions), so a true `.json`/`.json` collision was not
-      exercised. Before shipping, install a second plugin that also maps `.json` and confirm both
-      servers run (or document the limitation). See research/09 §9 and §13 (Compatibility Tests).
-- [ ] **Manual QA: published path.** The `node_modules` resolution (launcher path 2) and the
-      marketplace-cache copy were reasoned about and the dev fallback's cache limitation
-      documented, but the fully-published flow (npm-installed `hoverfly-lsp` + remote
-      marketplace, no `HOVERFLY_LSP_PATH`) cannot be exercised until `hoverfly-lsp` is on npm.
+- [Diagnostics](../../docs/reference/diagnostics.md) lists what Claude may be told.
+- [Check the editors by hand](../../docs/guides/manual-qa.md#claude-code) is for a change to this plugin.

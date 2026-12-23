@@ -1,94 +1,77 @@
-# Testing
+# Test a rule on real examples
 
-What proves a change here: one vitest run over the whole workspace, standing on
-a fixture corpus that was verified against a real Hoverfly instance. This
-chapter says what each suite holds, how a golden is regenerated, and where the
-mechanical proof stops.
+Every rule is judged on a folder of simulations, some right and some wrong. Run the tests, add your
+example, and record what the server should say about it.
 
-## The run
+## Run them
 
 ```bash
-make test       # builds, then typescript test: each workspace member's own `test` script, none on a proven tree
+make test
 ```
 
-Each member collects its own tests through its own `vitest.config.ts`
-(`@jterrazz/test`'s `vitestConfig()`): `*.test.ts` under `src/**/__tests__/`
-are the module tests, `specs/integration/**/*.spec.ts` the integration specs,
-and the root `specs/` member holds the repository suite: tests that judge the
-tree itself rather than one package.
+It builds first, because one suite talks to the real `hoverfly-lsp` program.
 
-A module test sits in the `__tests__/` folder beside the module it covers, and
-asserts a whole outcome through a table. What stands on something OUTSIDE its
-module (the reference corpus, a golden on disk, the packed binary) is an
-integration spec: it lives under a member's `specs/integration/<domain>/` as
-`<aspect>.spec.ts`, and runs its subject through the `integration.call()` of the
-runner `integration.specification.ts` at that facet root constructs.
+| Where                                                | What it proves                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `src/**/__tests__/`                                  | One module at a time, in a table of cases                    |
+| `packages/analysis/specs/integration/corpus/`        | Errors, completion and hover on every example in `testdata/` |
+| `packages/analysis/specs/integration/contributions/` | Hover and completion at each place of a file                 |
+| `packages/analysis/specs/integration/semantic/`      | Which files are checked at all                               |
+| `packages/server/specs/integration/session/`         | A whole conversation with the built server                   |
+| `specs/repository/schemas/`                          | The copies of the schema stay in step                        |
+| `editors/vscode/src/__tests__/`                      | How the extension finds the server                           |
 
-| Suite                                                | Proves                                                                                              |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `packages/analysis/specs/integration/corpus/`        | The full pipeline against every `testdata/` fixture: diagnostics, completion and hover, as goldens  |
-| `packages/analysis/specs/integration/contributions/` | Hover and completion through the cursor-marker harness, including the per-context coverage matrices |
-| `packages/analysis/specs/integration/semantic/`      | The D3 document gate: which files the semantic layer judges at all                                  |
-| `packages/server/specs/integration/session/`         | A real LSP session against the packed `hoverfly-lsp` bin over stdio                                 |
-| `specs/repository/schemas/`                          | The bundled schema, the SchemaStore artifact and the upstream baseline stay in step                 |
-| `editors/vscode/src/__tests__/`                      | How the extension resolves the server binary                                                        |
+A test that needs only its module goes in `__tests__/`, beside it. One that reads an example, a recorded
+result or the built program goes in
+`packages/analysis/specs/integration/` or `packages/server/specs/integration/`.
 
-## The reference corpus
+## An example proves one thing
 
-`testdata/` is **the** behavioural contract for the semantic pipeline. Its rules
-are owned by [testdata/README.md](../../testdata/README.md): the layout, the
-per-domain counts and the coverage matrix live there, not here. What matters to
-a change is the two-sided invariant it enforces:
+`testdata/` has two sides:
 
-- a `valid/` fixture produces **zero** diagnostics through the full pipeline
-  (parse, then schema, then template, then `HFxxx`);
-- an `invalid/` fixture triggers **exactly** its one intended code, with the
-  expected diagnostics frozen in a sibling `<case>.diagnostics.json`.
+- **`valid/`** must give no message at all. These files protect you from false alarms.
+- **`invalid/`** must give exactly the code it was written for. The expected result sits beside it, in
+  `<case>.diagnostics.json`.
 
-A `valid/` fixture that produces a diagnostic is either a fixture bug or a
-validator false positive. Fix the fixture or report the bug; never delete the
-check.
+If a valid example gets a message, either the example is wrong or the rule is. Correct one of them. Do
+not delete the example, since it just found a problem.
+[The folder's own page](../../testdata/README.md) has the naming.
 
-### Regenerating a golden
+## Update an expected result
 
 ```bash
 TEST_UPDATE=1 npm test --workspace packages/analysis
 ```
 
-Review every regenerated golden by hand. It must carry only the codes its
-fixture is designed to trigger: an unexpected extra code means the fixture has a
-second problem (fix the fixture), and a missing code means a validator gap
-(report it, do not paper over it).
+Then read each file that changed. The command records whatever the server says, right or wrong.
 
-### Cursor-marker tests
+| You see                    | It means                                    |
+| -------------------------- | ------------------------------------------- |
+| One code, the one you want | The rule works                              |
+| A second code              | The example has another mistake. Correct it |
+| No code                    | The rule missed it. Correct the rule        |
 
-Completion and hover are tested through a fourslash-style harness
-(`packages/analysis/specs/integration/__setup__/fourslash.ts`). A cursor is written into a fixture
-as `⟦⟧`, or `⟦name⟧` for several positions in one document. The marker is an ordinary
-character inside a JSON string, so the document stays valid JSON once the marker
-is stripped, and it never appears in real Hoverfly content.
+## Test a cursor
 
-## Ground truth, and where it stops
+Completion depends on where you are, so the test says where. Write `⟦⟧` in the example at the place of
+the cursor, or `⟦name⟧` when there are several:
 
-The corpus is not merely self-consistent. Every `valid/` fixture was imported
-into a real **Hoverfly v1.12.8** and confirmed to be accepted; the results, and
-the corrections they forced, are `research/12-ground-truth-results.md`. That run
-is what the zero-false-positive policy rests on, and it is a deliberate act, not
-a suite: re-running it is a decision taken when the pinned upstream commit moves.
+```json
+{ "matcher": "⟦⟧" }
+```
 
-Two watchers guard the same ground continuously. `make lint` regenerates
-`docs/reference/` and fails if the committed projection is stale (the `docs`
-target of the `Makefile`, which the shared CI reaches through `make lint`).
-`.github/workflows/watch.yaml` runs weekly, diffs Hoverfly's live schema
-and the cited Go source files against the pinned baseline, and opens a single
-tracking issue when they move; it never updates anything itself.
+The mark is removed before the file is read. The tool is
+`packages/analysis/specs/integration/__setup__/fourslash.ts`.
 
-**Nothing mechanical proves an editor integration.** No suite drives a real VS
-Code, Zed, IntelliJ or Claude Code session. What has been verified without one
-(that every manifest parses, that the extension bundles and `vsce package`
-succeeds, that the Zed crate compiles, and that each launcher completes an
-`initialize` handshake) is listed under "Verified automatically" in
-[Manual QA](manual-qa.md), and of it only the vitest suites run on every
-commit. The behaviour above that line is checked by a human against the rest of
-that same checklist, which is why it is walked before a release
-([Release](release.md)).
+## What no test sees
+
+- **An editor.** No suite opens VS Code, Zed, IntelliJ or Claude Code. A person does, with
+  [this list](manual-qa.md), before a release.
+- **A running Hoverfly.** The examples were
+  [compared with one](../concepts/where-the-rules-come-from.md#where-it-stops) once. Do it again
+  when `HOVERFLY_COMMIT` moves.
+
+## Next
+
+- [Develop](develop.md#add-a-diagnostic) places this step in the whole recipe.
+- [Diagnostics](../reference/diagnostics.md) lists the codes an example can aim at.

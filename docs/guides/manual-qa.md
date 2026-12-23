@@ -1,209 +1,80 @@
-# Manual QA: editor integrations
+# Check the editors by hand
 
-The manual half of a release: every check no suite can run, because each needs a
-human in a real editor. [Release](release.md) walks it before a version ships.
-What is proven without an editor (builds, type-checks, JSON/TOML syntax,
-`vsce package`, `cargo check`, the LSP `initialize` handshake over every
-launcher) is listed under "Verified automatically" at the end, and is not
-re-checked by hand.
+No test opens a real editor. Before a release, open these yourself, in VS Code and IntelliJ at least. Go
+through the common list in each, then the few checks of its own.
 
-All `testdata/...` paths are relative to the repo root. The canonical simulation filenames are
-`*.hoverfly.json` and `hoverfly-simulation.json`. The server is `hoverfly-lsp --stdio`.
+## In every editor
 
----
+Build first with `npm run build`, at the root.
 
-## VS Code (`editors/vscode/`)
+| Do this                                                                                | You should see                                   |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Open `testdata/valid/minimal.hoverfly.json`                                            | The language **Hoverfly**, and no message        |
+| Open a file named `hoverfly-simulation.json`                                           | The same                                         |
+| Open `testdata/invalid/hf4xx/dangling-states.hoverfly.json`                            | `HF401`, `HF402` and `HF403`                     |
+| Remove `status` from a response                                                        | An error                                         |
+| Rest the pointer on `"glob"` in `testdata/valid/rich-stateful-templated.hoverfly.json` | Its documentation                                |
+| Ask for completion in `{ "matcher": "" }`                                              | `exact`, `regex`, `jsonpath` and the others      |
+| Write `"templated": true` and `"body": "{{ faker 'Name' }}"`                           | `faker`, the braces and `'Name'` in their colors |
+| Open `package.json`                                                                    | No message, no Hoverfly color                    |
 
-The end-to-end editor behaviour cannot run headlessly (no extension host in CI).
+## VS Code
 
-**Setup:** from the repo root, `npm install && npm run build`, then
-`npm run package --workspace=hoverfly-lsp-vscode` and
-`code --install-extension editors/vscode/.artifacts/vsce/hoverfly-lsp-vscode-0.1.0.vsix`
-(or open `editors/vscode` and press **F5** for an Extension Development Host).
+Package the extension and install the file, or open `editors/vscode` and press **F5**.
 
-- [ ] Bottom-right language indicator reads **Hoverfly** when a `*.hoverfly.json` is open.
-- [ ] `testdata/valid/minimal.hoverfly.json` shows **no** diagnostics.
-- [ ] `testdata/valid/rich-stateful-templated.hoverfly.json` shows no errors; hover over a matcher
-      name (e.g. `"glob"`) shows registry docs.
-- [ ] `testdata/invalid/hf4xx/dangling-states.hoverfly.json` shows squiggles for `HF401/HF402/HF403`.
-- [ ] Type a matcher value `{ "matcher": "" }` and trigger completion inside the quotes: matcher
-      names appear (`exact`, `regex`, `jsonpath` and the rest).
-- [ ] **Semantic highlighting:** open a templated body (`"templated": true`,
-      `"body": "{{ faker 'Name' }}"`): the template syntax is colored (helper `faker` as a function,
-      `{{`/`}}` as operators, faker type `'Name'` as enum member). Confirm via **Developer: Inspect
-      Editor Tokens and Scopes** (the semantic token type line). Default
-      `editor.semanticHighlighting.enabled` (`configuredByTheme`) needs no change; standard themes
-      color the standard token types. A plain `.json` shows no template coloring.
-- [ ] Open an unrelated `.json` (e.g. `package.json`): **no** Hoverfly diagnostics, normal JSON mode.
-- [ ] Set `"hoverfly.trace.server": "verbose"`: the **Hoverfly LSP** output channel shows the handshake.
-- [ ] `hoverfly.server.path` override: point it at a built `packages/server/bin/hoverfly-lsp.js`
-      and confirm the server still starts (resolution priority 1).
-- [ ] Workspace install path: `npm install @jterrazz/hoverfly-lsp` in the workspace (once published)
-      and confirm `<workspace>/node_modules/.bin/hoverfly-lsp` is preferred over the bundled server.
-- [ ] **Marketplace publish (future):** `code --install-extension Terrazzoni.hoverfly-lsp-vscode`
-      installs the published extension.
-- [ ] **Open VSX publish (REQUIRED, not optional):** `ovsx publish` the `.vsix` to
-      [Open VSX](https://open-vsx.org/). Cursor, Windsurf, and VSCodium default to Open VSX and
-      **cannot** use the MS Marketplace, so this is required for one-click install on the VS Code
-      forks. Verify by installing the extension from the marketplace UI inside Cursor/Windsurf.
+```bash
+npm run package --workspace=hoverfly-lsp-vscode
+code --install-extension editors/vscode/.artifacts/vsce/*.vsix
+```
 
-> Note: `vsce package` emits a "LICENSE not found" warning because the extension directory has no
-> own LICENSE file (the repo is MIT at root). Add a `LICENSE` under `editors/vscode/` before
-> Marketplace publish to silence it (cosmetic only, does not block packaging).
+- [ ] **Developer: Inspect Editor Tokens and Scopes** names a semantic type on `faker`: `function`.
+- [ ] With `"hoverfly.trace.server": "verbose"`, the **Hoverfly LSP** output shows the conversation.
+- [ ] `hoverfly.server.path`, set to a built `packages/server/dist/cli.cjs`, starts that server.
+- [ ] A server installed in the project is used before the one in the extension.
+- [ ] Once on Open VSX, it installs from inside Cursor or Windsurf.
 
----
+## Zed
 
-## Zed (`editors/zed/`)
+Put your build on `$PATH` with `npm link --workspace packages/server`, or Zed will download the published
+one. Then run `zed: install dev extension` on `editors/zed`.
 
-`cargo check` passes with the available toolchain, but Zed builds the extension for the
-`wasm32-wasip2` target, which requires **rustup** (the build host had Homebrew Rust only, no
-rustup, no wasm target). The wasm build and all in-editor behaviour are manual.
+- [ ] It compiles. Errors are in `~/.local/share/zed/logs/Zed.log`.
+- [ ] With `"semantic_tokens": "combined"` and `editor: restart language server`, templates are colored.
+      Without the setting, they are not.
+- [ ] A server installed in the project is used before the one on `$PATH`.
+- [ ] With neither, Zed downloads the server from npm.
 
-**Setup:** install Rust via rustup and `rustup target add wasm32-wasip2`. Build the server
-(`npm run build` at repo root) and put it on `$PATH` (`npm link --workspace packages/server`)
-because `hoverfly-lsp` is not on npm yet; Zed's managed-install path (resolution step 3) cannot
-work until it is published.
+## JetBrains
 
-> **Toolchain gotchas (cost us time tonight).** Homebrew Rust has no `wasm32-wasip2` std
-> component and will fail the Zed build; `brew uninstall rust` or make `~/.cargo/bin` win on
-> `$PATH` so `which cargo` is rustup's. And a Zed launched from Finder/Dock does not inherit
-> `~/.cargo/bin`: launch it from a terminal (`zed .`) or add `~/.cargo/bin` to the GUI `$PATH`.
->
-> **No zero-setup bundling.** The server file cannot be shipped inside the extension: Zed's wasm
-> sandbox preopens only the extension _work_ dir as cwd (`crates/extension_host/.../wasm_host.rs`),
-> so committed files (in the _installed_ dir) are unreachable at runtime, and the published archive
-> only contains `extension.toml`/`extension.wasm`/`languages/`/`grammars/`. Zero-setup arrives only
-> when `hoverfly-lsp` is published to npm (resolution step 3 then auto-installs it).
+Build the plugin and [install the file](../../editors/intellij/README.md#build-it-yourself).
 
-- [ ] `cargo build --release --target wasm32-wasip2` succeeds (needs rustup + wasm target).
-- [ ] `zed: install dev extension` on `editors/zed` compiles without errors (check
-      `~/.local/share/zed/logs/Zed.log`).
-- [ ] Opening `testdata/valid/minimal.hoverfly.json` shows language **Hoverfly**.
-- [ ] Opening a file named `hoverfly-simulation.json` is detected the same way.
-- [ ] JSON syntax highlighting applies (keys, strings, numbers, `true`/`false`/`null`).
-- [ ] **Semantic highlighting (opt-in):** Zed has semantic tokens **off by default**. Set
-      `"semantic_tokens": "combined"` in Zed `settings.json`, then `editor: restart language server`.
-      In a templated body (`"templated": true`, `"body": "{{ faker 'Name' }}"`), the template syntax
-      is then colored distinctly from plain string content (helper as function, `{{`/`}}` as
-      operators). Inspect with `dev: open highlights tree view`. Without the setting, no semantic
-      coloring appears (expected).
-- [ ] The **Hoverfly LSP** server starts (visible in the language-server logs).
-- [ ] Introduce an error (e.g. bad `meta.schemaVersion`): a diagnostic appears.
-- [ ] Open an unrelated `.json` (e.g. `package.json`): NOT detected as Hoverfly, no diagnostics.
-- [ ] With a project-local `node_modules/.bin/hoverfly-lsp`, confirm it is preferred over a global
-      install (resolution step 1 over step 2).
-- [ ] **Published path (future):** once `hoverfly-lsp` is on npm, Zed's managed npm install
-      (resolution step 3) installs and launches the server with no manual `$PATH` setup.
+- [ ] **Hoverfly** is **Running** in the list of language servers.
+- [ ] With no Node to be found, the IDE says "Node.js not found".
+- [ ] If templates have no color, look for a semantic tokens switch in the server's settings.
+- [ ] The [template without a plugin](../../editors/intellij/README.md#without-the-plugin) imports.
+- [ ] On Windows, that template starts the server with `cmd /C hoverfly-lsp --stdio`.
+- [ ] With an action in `registeredActions`, completion offers it for `postServeAction`.
 
----
+## Neovim
 
-## IntelliJ / JetBrains via LSP4IJ (`editors/intellij/`)
+Use [the configuration](install.md#neovim), with your build on `$PATH`.
 
-`template.json` and `initializationOptions.json` are valid JSON and match the **current upstream
-LSP4IJ template format** (verified against `redhat-developer/lsp4ij`
-`src/main/resources/templates/lsp/typescript-language-server/template.json`: `id`, `name`,
-`programArgs.{default,windows}`, `fileTypeMappings[].fileType.{name,patterns}` + `languageId`).
-No IntelliJ instance was available, so import and runtime behaviour are manual.
+- [ ] `:lua vim.diagnostic.open_float()` shows a message on a broken file.
+- [ ] `:Inspect` on `faker` shows a group named `@lsp.type.function`.
 
-> Format note: upstream bundled templates wrap `programArgs.default` in a login shell
-> (`sh -c <cmd>`); ours uses the bare `hoverfly-lsp --stdio`. The bare form is valid (LSP4IJ
-> splits the string), but if the server is installed via a shell-managed Node (nvm/fnm/mise) and
-> the IDE was not launched from that shell, prefer the manual Server-tab config or wrap with
-> `sh -c`.
+## Claude Code
 
-**Setup:** IntelliJ 2024.2+ (any edition); install **LSP4IJ** from the Marketplace; install the
-server binary (dev: `npm link --workspace packages/server`; future: `npm install -g @jterrazz/hoverfly-lsp`).
+[Load the plugin](../../editors/claude-code/README.md), with `HOVERFLY_LSP_PATH` on your build.
 
-- [ ] `hoverfly-lsp --version` and `hoverfly-lsp --stdio` work from a terminal (both verified on
-      the build host; re-check on the QA machine's PATH).
-- [ ] LSP4IJ installed (Settings > Plugins > Installed).
-- [ ] Import `editors/intellij/template.json` via Settings > Tools > Language Servers > **+** >
-      _Import from template_; the server **Hoverfly** appears. (If import is absent in your
-      LSP4IJ version, configure manually per README Step 4.)
-- [ ] Opening `*.hoverfly.json` shows **Hoverfly: Running** in the status bar.
-- [ ] A missing `response.status` field produces a red diagnostic underline.
-- [ ] Hovering over `schemaVersion` shows a documentation popup.
-- [ ] **Semantic highlighting:** in a templated body (`"templated": true`,
-      `"body": "{{ faker 'Name' }}"`), the template syntax is colored (helper, `{{`/`}}`, faker type).
-      If absent, enable the server's semantic-tokens support in **Settings > Languages & Frameworks >
-      Language Servers > Hoverfly** (some LSP4IJ versions gate it behind a toggle).
-- [ ] Completion triggers in `"matcher":` value position.
-- [ ] Opening an unrelated `package.json` does **not** trigger Hoverfly LSP.
-- [ ] On Windows: server starts with `cmd /C hoverfly-lsp --stdio` (the `programArgs.windows` value).
-- [ ] Optional: paste `initializationOptions.json` (`{ "registeredActions": [] }`) into the
-      Configuration tab: server starts and `postServeAction` completion reflects the list.
+- [ ] `claude plugin validate ./editors/claude-code --strict` passes.
+- [ ] Ask Claude to edit a broken simulation. It reports the code. On a plain `.json`, it reports none.
+- [ ] Load another plugin that also takes `.json`. Both servers still answer. Nobody has tried this yet.
 
----
+## SchemaStore, once it accepts the schema
 
-## Neovim / any other LSP client (root README "Any other editor")
+- [ ] In an editor with no Hoverfly extension, a `*.hoverfly.json` file is checked.
 
-No editor dir: the client is configured by hand (`nvim-lspconfig` snippet in the root README).
+## Next
 
-**Setup:** build + link the server (`npm run build && npm link --workspace packages/server`), point
-`cmd = { "hoverfly-lsp", "--stdio" }`, and `filetypes = { "json", "jsonc" }`.
-
-- [ ] **Semantic highlighting:** open a templated `*.hoverfly.json` body
-      (`"templated": true`, `"body": "{{ faker 'Name' }}"`): the template syntax is colored.
-      `vim.lsp.semantic_tokens` is on by default on Neovim 0.9+ and the default client capabilities
-      advertise semantic tokens, so no extra setup is needed. Inspect with
-      `:Inspect` on a `{{ ... }}` character shows an `@lsp.type.*` group (e.g. `@lsp.type.function` on a
-      helper name). A plain `.json` shows no `@lsp.*` template groups.
-- [ ] Diagnostics surface (`:lua vim.diagnostic.open_float()` over a broken simulation) and stay
-      silent on a non-simulation `.json`.
-
----
-
-## Claude Code (`editors/claude-code/`)
-
-The launcher contract was verified headlessly: `node bin/launch.mjs --stdio` performs a correct
-LSP `initialize` handshake (returns `serverInfo.name = "hoverfly-lsp"`), via both the
-repo-relative dev bundle and the `HOVERFLY_LSP_PATH` override (file and directory). The two items
-below need a real Claude Code install / a second `.json` plugin and could not be exercised here.
-
-**Setup:** `npm run build` at repo root; register the local marketplace
-(`claude plugin marketplace add /ABS/PATH/.../editors/claude-code`),
-`claude plugin install hoverfly-lsp --scope user`, and
-`export HOVERFLY_LSP_PATH=/ABS/PATH/.../packages/server/dist/cli.cjs`.
-
-- [ ] `claude plugin validate ./editors/claude-code --strict` prints "Validation passed".
-- [ ] `claude plugin install` enables the plugin; `claude plugin details` lists `LSP servers (1) hoverfly`.
-- [ ] **Coexistence with another `.json`-mapped LSP plugin** (research/09 §9, §13). The
-      `.lsp.json` maps `.json`; confirm that installing a second plugin that also maps `.json`
-      does not break either server (both run, or document the limitation). Not testable without a
-      second `.json` plugin.
-- [ ] **Fully-published flow** (no `HOVERFLY_LSP_PATH`): once `@jterrazz/hoverfly-lsp` is on npm,
-      install it (`npm i -g @jterrazz/hoverfly-lsp` or as a project dep) + a remote marketplace, and confirm the
-      launcher resolves the server via `node_modules` (resolution step 2). Cannot run until the
-      package is published.
-- [ ] Headless smoke: `claude -p "edit a broken *.hoverfly.json and report diagnostics"` surfaces
-      the expected `HF2xx` diagnostic after the edit, and stays silent after editing a plain `.json`.
-
----
-
-## SchemaStore (zero-install, upcoming, all editors)
-
-- [ ] **Not yet submitted.** Submit the enhanced-but-faithful schema to
-      [SchemaStore](https://github.com/SchemaStore/schemastore) with
-      `fileMatch: ["*.hoverfly.json", "hoverfly-simulation.json"]` (NOT bare `simulation.json`,
-      too generic), per architect decision D7 §6. After merge, verify zero-install validation in a
-      clean VS Code / IntelliJ (no extension/plugin) on a `*.hoverfly.json`, and that `"$schema"`
-      self-declaration auto-applies the schema.
-
----
-
-## Verified automatically (do not re-check)
-
-- Repo gates at root: `make check` (lint, test, mutation) green with the editor dirs in place.
-- VS Code: `npm run build --workspace=hoverfly-lsp-vscode` bundles `dist/extension.cjs` and copies
-  the server into `server/`; `vsce package` produces the `.vsix` (9 files, includes the bundled
-  server); the bundled `server/bin/hoverfly-lsp.js` answers `initialize` with
-  `serverInfo.name = "hoverfly-lsp"`; `server-resolution.ts` unit tests pass.
-- Zed: `extension.toml`, `Cargo.toml`, `config.toml` parse; `cargo check` compiles `src/lib.rs`
-  against `zed_extension_api 0.7.0` (native target).
-- IntelliJ: `template.json` + `initializationOptions.json` are valid JSON and match the live
-  LSP4IJ template schema.
-- Claude Code: `.lsp.json`, `plugin.json` valid JSON; `launch.mjs` drives a full `initialize`
-  handshake over stdio (dev bundle + `HOVERFLY_LSP_PATH` override).
-- Cross-track consistency: canonical filenames (`*.hoverfly.json`, `hoverfly-simulation.json`),
-  bin name (`hoverfly-lsp`), transport flag (`--stdio`), and the `hoverfly.registeredActions`
-  setting / `registeredActions` init option are consistent across all four tracks.
+- [Release](release.md) is what this list allows you to do.
+- [Test](test.md) covers what a machine already checks.
