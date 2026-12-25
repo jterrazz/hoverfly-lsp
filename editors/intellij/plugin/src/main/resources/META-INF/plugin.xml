@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.jterrazz.hoverfly-lsp</id>
     <name>Hoverfly</name>
-    <vendor email="contact@jterrazz.com" url="https://github.com/jterrazz/hoverfly-lsp">jterrazz</vendor>
+    <vendor email="me@jterrazz.com" url="https://github.com/jterrazz/hoverfly-lsp">jterrazz</vendor>
 
     <description><![CDATA[
         <p>Language support for <a href="https://docs.hoverfly.io/">Hoverfly</a> simulation files.</p>
