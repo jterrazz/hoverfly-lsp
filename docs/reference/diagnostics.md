@@ -110,7 +110,7 @@ Delay URL patterns and post-serve actions.
 
 ## Per-code anchors
 
-The `codeDescription.href` for each diagnostic resolves to `https://hoverfly-lsp.dev/diagnostics/<code>`; the anchors below mirror that catalog.
+The `codeDescription.href` for each diagnostic resolves to `https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#<code>`: the headings below.
 
 ### HF101
 

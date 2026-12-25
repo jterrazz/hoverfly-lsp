@@ -48,7 +48,7 @@ describe('document-gate', () => {
                 message:
                     'This file does not look like a Hoverfly simulation (expected root "data" and "meta" with a "schemaVersion")',
                 codeDescription: {
-                    href: 'https://hoverfly-lsp.dev/diagnostics/hf101',
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf101',
                 },
             },
         ]);
@@ -82,7 +82,7 @@ describe('document-gate', () => {
                 },
                 message: 'Incorrect type. Expected "array".',
                 codeDescription: {
-                    href: 'https://hoverfly-lsp.dev/diagnostics/hf102',
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
                 },
             },
         ]);
@@ -116,7 +116,7 @@ describe('document-gate', () => {
                 },
                 message: 'Incorrect type. Expected "array".',
                 codeDescription: {
-                    href: 'https://hoverfly-lsp.dev/diagnostics/hf102',
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
                 },
             },
             {
@@ -135,7 +135,7 @@ describe('document-gate', () => {
                 },
                 message: 'Property extra is not allowed.',
                 codeDescription: {
-                    href: 'https://hoverfly-lsp.dev/diagnostics/hf102',
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
                 },
             },
         ]);
@@ -181,7 +181,7 @@ describe('document-gate', () => {
                 message:
                     'Unknown matcher "frobnicate": Hoverfly panics at match time on unknown matchers',
                 codeDescription: {
-                    href: 'https://hoverfly-lsp.dev/diagnostics/hf201',
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf201',
                 },
             },
         ]);

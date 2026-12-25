@@ -151,7 +151,7 @@ describe('engine', () => {
                               ...schema,
                               code: 'HF102',
                               codeDescription: {
-                                  href: 'https://hoverfly-lsp.dev/diagnostics/hf102',
+                                  href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
                               },
                               source: 'hoverfly',
                           },
@@ -174,7 +174,9 @@ describe('engine', () => {
             {
                 ...schema,
                 code: 'HF102',
-                codeDescription: { href: 'https://hoverfly-lsp.dev/diagnostics/hf102' },
+                codeDescription: {
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
+                },
                 source: 'hoverfly',
             },
         ]);

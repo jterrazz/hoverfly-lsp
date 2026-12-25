@@ -21,7 +21,8 @@ import { ALL_RULES } from './semantic/rules/families.js';
 import { hf101NotASimulation } from './semantic/rules/hf1xx.js';
 
 const SCHEMA_URI =
-    hoverflySchema.$id ?? 'https://hoverfly-lsp.dev/schemas/hoverfly-simulation.json';
+    hoverflySchema.$id ??
+    'https://raw.githubusercontent.com/jterrazz/hoverfly-lsp/main/packages/analysis/src/schema/hoverfly.schema.json';
 
 const SCHEMA_TEXT = JSON.stringify(hoverflySchema);
 

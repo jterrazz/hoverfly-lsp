@@ -43,7 +43,7 @@ describe('diagnostics', () => {
                     message:
                         'State "authenticated" is required but never set by any transitionsState; this pair can only match if the state is set externally',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf401',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf401',
                     },
                 },
                 {
@@ -62,7 +62,7 @@ describe('diagnostics', () => {
                     },
                     message: 'State "visited" is set but never required in this simulation',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf402',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf402',
                     },
                 },
                 {
@@ -81,7 +81,7 @@ describe('diagnostics', () => {
                     },
                     message: 'State "sessionToken" is removed but never set',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf403',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf403',
                     },
                 },
             ],
@@ -131,7 +131,7 @@ describe('diagnostics', () => {
                         },
                         message: 'Incorrect type. Expected "array".',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf102',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
                         },
                     },
                 ],
@@ -211,7 +211,7 @@ describe('diagnostics', () => {
                     message:
                         'State "authenticated" is required but never set by any transitionsState; this pair can only match if the state is set externally',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf401',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf401',
                     },
                 },
                 {
@@ -230,7 +230,7 @@ describe('diagnostics', () => {
                     },
                     message: 'State "visited" is set but never required in this simulation',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf402',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf402',
                     },
                 },
                 {
@@ -249,7 +249,7 @@ describe('diagnostics', () => {
                     },
                     message: 'State "sessionToken" is removed but never set',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf403',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf403',
                     },
                 },
             ],
@@ -291,7 +291,7 @@ describe('diagnostics', () => {
                     message:
                         'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                     },
                 },
             ],

@@ -56,7 +56,7 @@ describe('publication', () => {
                         message:
                             'State "authenticated" is required but never set by any transitionsState; this pair can only match if the state is set externally',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf401',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf401',
                         },
                     },
                     {
@@ -75,7 +75,7 @@ describe('publication', () => {
                         },
                         message: 'State "visited" is set but never required in this simulation',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf402',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf402',
                         },
                     },
                     {
@@ -94,7 +94,7 @@ describe('publication', () => {
                         },
                         message: 'State "sessionToken" is removed but never set',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf403',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf403',
                         },
                     },
                 ],

@@ -1,6 +1,6 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://hoverfly-lsp.dev/schemas/hoverfly-simulation.json",
+    "$id": "https://raw.githubusercontent.com/jterrazz/hoverfly-lsp/main/packages/analysis/src/schema/hoverfly.schema.json",
     "title": "Hoverfly simulation",
     "description": "A Hoverfly v5 simulation: a set of request-matcher/response pairs plus global actions and metadata. Enhanced (titles, descriptions, examples, snippets) but a faithful superset of Hoverfly's official core/handlers/v2/schema.json, never stricter.",
     "additionalProperties": false,

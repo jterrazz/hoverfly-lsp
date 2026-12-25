@@ -39,7 +39,7 @@ describe('utf16-ranges', () => {
                     },
                     message: 'Property x is not allowed.',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf102',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
                     },
                 },
                 {
@@ -59,7 +59,7 @@ describe('utf16-ranges', () => {
                     message:
                         'Unknown matcher "frobnicate": Hoverfly panics at match time on unknown matchers',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf201',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf201',
                     },
                 },
             ],
@@ -98,7 +98,7 @@ describe('utf16-ranges', () => {
                     message:
                         'Unknown matcher "😊exact": Hoverfly panics at match time on unknown matchers',
                     codeDescription: {
-                        href: 'https://hoverfly-lsp.dev/diagnostics/hf201',
+                        href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf201',
                     },
                 },
             ],

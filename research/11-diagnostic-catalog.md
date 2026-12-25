@@ -5,7 +5,7 @@ corrections) and reports 07/08. **Codes are stable API**: once golden tests exis
 meaning never changes (codes may be added, deprecated codes are never reused).
 
 Every diagnostic: `source: "hoverfly"`, `code: "HFxxx"`, `codeDescription.href:
-https://hoverfly-lsp.dev/diagnostics/hfxxx`. Range targeting rule: point at the **smallest
+https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hfxxx`. Range targeting rule: point at the **smallest
 node that the user must change** (the matcher name string, not the whole pair). Messages are
 sentence-case, no trailing period, state the consequence when it's surprising
 (panic / silent no-match / silently ignored).

@@ -17,7 +17,7 @@ what Hoverfly accepts at import. It is byte-identical to the LSP's bundled schem
 (`packages/analysis/src/schema/hoverfly.schema.json`) except for two documented deltas:
 
 1. **`$id`** is set to the future SchemaStore URL `https://json.schemastore.org/hoverfly-simulation.json`
-   (the bundled LSP schema uses an internal `hoverfly-lsp.dev` URL).
+   (the bundled LSP schema carries the URL of its own file in this repository).
 2. **`definitions.field-matchers.properties.matcher.examples`** re-adds the 14 matcher names
    (`exact`, `negate`, `glob`, `regex`, `xml`, `xmltemplated`, `xpath`, `json`, `jsonpartial`,
    `jsonpath`, `jwt`, `jwtjsonpath`, `array`, `form`). The bundled schema omits them because the

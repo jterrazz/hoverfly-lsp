@@ -26,7 +26,9 @@ describe('service', () => {
         expect(result.value).toMatch([
             {
                 code: 'HF102',
-                codeDescription: { href: 'https://hoverfly-lsp.dev/diagnostics/hf102' },
+                codeDescription: {
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
+                },
                 message:
                     "Unable to load schema from 'https://example.com/other.json': Unknown schema URI: https://example.com/other.json.",
                 range: { end: { character: 43, line: 0 }, start: { character: 11, line: 0 } },
@@ -47,7 +49,9 @@ describe('service', () => {
         expect(result.value).toMatch([
             {
                 code: 'HF102',
-                codeDescription: { href: 'https://hoverfly-lsp.dev/diagnostics/hf102' },
+                codeDescription: {
+                    href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf102',
+                },
                 message: 'Comments are not permitted in JSON.',
                 range: { end: { character: 8, line: 0 }, start: { character: 1, line: 0 } },
                 severity: 1,
