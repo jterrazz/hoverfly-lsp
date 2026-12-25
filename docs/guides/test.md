@@ -19,6 +19,7 @@ It builds first, because one suite talks to the real `hoverfly-lsp` program.
 | `packages/analysis/specs/integration/semantic/`      | Which files are checked at all                               |
 | `packages/server/specs/integration/session/`         | A whole conversation with the built server                   |
 | `specs/repository/schemas/`                          | The copies of the schema stay in step                        |
+| `specs/repository/docs/`                             | Every code links to its own heading                          |
 | `editors/vscode/src/__tests__/`                      | How the extension finds the server                           |
 
 A test that needs only its module goes in `__tests__/`, beside it. One that reads an example, a recorded

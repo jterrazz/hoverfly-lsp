@@ -64,7 +64,7 @@ describe('configuration', () => {
                         message:
                             'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                         },
                     },
                 ],
@@ -114,7 +114,7 @@ describe('configuration', () => {
                         message:
                             'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                         },
                     },
                 ],
@@ -165,7 +165,7 @@ describe('configuration', () => {
                         message:
                             'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                         },
                     },
                 ],
@@ -210,7 +210,7 @@ describe('configuration', () => {
                         message:
                             'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                         },
                     },
                 ],
@@ -259,7 +259,7 @@ describe('configuration', () => {
                         message:
                             'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                         },
                     },
                 ],
@@ -332,7 +332,7 @@ describe('configuration', () => {
                         message:
                             'Action "unregisteredCleanupHook" is not in your configured registeredActions',
                         codeDescription: {
-                            href: 'https://hoverfly-lsp.dev/diagnostics/hf602',
+                            href: 'https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf602',
                         },
                     },
                 ],

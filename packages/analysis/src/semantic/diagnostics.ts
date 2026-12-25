@@ -7,7 +7,7 @@ import type { CatalogEntry, DiagnosticCode } from './catalog.data.js';
 
 /** The published page a code's `codeDescription.href` points at. */
 export function diagnosticHref(code: DiagnosticCode): string {
-    return `https://hoverfly-lsp.dev/diagnostics/${code.toLowerCase()}`;
+    return `https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#${code.toLowerCase()}`;
 }
 
 /** Fills a template's `{placeholder}` slots from args; a missing one stays as written, and it never throws. */

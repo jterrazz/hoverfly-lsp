@@ -332,7 +332,7 @@ _element_ types.)
 
 ## 4. NORMATIVE TABLE — proposed diagnostics (additive, HF230–HF236)
 
-All: `source:"hoverfly"`, `codeDescription.href: https://hoverfly-lsp.dev/diagnostics/hf23x`.
+All: `source:"hoverfly"`, `codeDescription.href: https://github.com/jterrazz/hoverfly-lsp/blob/main/docs/reference/diagnostics.md#hf23x`.
 Range = the matcher's **value node** (smallest node the user must change), per report 11's targeting
 rule. Severity per D4: **Error** = guaranteed silent never-match we can prove with zero false
 positives; **Warning** = mistake but our checker is a heuristic / dialect uncertainty.
