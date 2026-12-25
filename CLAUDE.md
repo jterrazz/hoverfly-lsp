@@ -1,5 +1,8 @@
 # The hoverfly-lsp agent brief
 
+**Read [the constitution](CONSTITUTION.md) first.** It says what the maintainer expects of this project, and it wins
+over the code and every other page. Never edit it: when a task goes against it, stop and ask.
+
 A language server for Hoverfly JSON simulation files: one pure analysis library,
 one stdio server, four thin editor launchers. This file **routes**; the manual is
 [docs/README.md](docs/README.md) and this page never restates it.
