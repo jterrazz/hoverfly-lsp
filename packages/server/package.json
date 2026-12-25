@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "description": "Language Server for Hoverfly JSON simulation files (stdio)",
     "license": "MIT",
-    "author": "Jean-Baptiste Terrazzoni <contact@jterrazz.com>",
+    "author": "Jean-Baptiste Terrazzoni <me@jterrazz.com>",
     "bin": {
         "hoverfly-lsp": "bin/hoverfly-lsp.js"
     },

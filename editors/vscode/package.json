@@ -15,7 +15,7 @@
         "simulation"
     ],
     "license": "MIT",
-    "author": "Jean-Baptiste Terrazzoni <contact@jterrazz.com>",
+    "author": "Jean-Baptiste Terrazzoni <me@jterrazz.com>",
     "repository": {
         "type": "git",
         "url": "https://github.com/jterrazz/hoverfly-lsp",

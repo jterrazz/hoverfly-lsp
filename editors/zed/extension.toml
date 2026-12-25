@@ -2,7 +2,7 @@ id = "hoverfly"
 name = "Hoverfly"
 version = "0.1.0"
 schema_version = 1
-authors = ["Jean-Baptiste Terrazzoni <contact@jterrazz.com>"]
+authors = ["Jean-Baptiste Terrazzoni <me@jterrazz.com>"]
 description = "Language support for Hoverfly API simulation files (*.hoverfly.json, hoverfly-simulation.json)"
 repository = "https://github.com/jterrazz/hoverfly-lsp"
 
