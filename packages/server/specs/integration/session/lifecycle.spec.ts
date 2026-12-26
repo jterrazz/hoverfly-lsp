@@ -49,10 +49,10 @@ async function refusal(request: Promise<unknown>): Promise<unknown> {
 }
 
 describe('lifecycle', () => {
-    test('prints its version', async () => {
+    test.each(['--version', '-v'])('prints its version for %s', async (flag) => {
         // Given - the packed bin asked for its version
         const version = manifestVersion();
-        const result = await integration.call(async () => await hoverflyLsp(['--version']));
+        const result = await integration.call(async () => await hoverflyLsp([flag]));
 
         // Then - the manifest's version, whatever release it is at, and a clean exit
         expect(result.value).toMatch({
@@ -62,9 +62,9 @@ describe('lifecycle', () => {
         });
     });
 
-    test('prints its usage', async () => {
+    test.each(['--help', '-h'])('prints its usage for %s', async (flag) => {
         // Given - the packed bin asked for help
-        const result = await integration.call(async () => await hoverflyLsp(['--help']));
+        const result = await integration.call(async () => await hoverflyLsp([flag]));
 
         // Then - the transports and options, and a clean exit
         expect(result.value).toMatch({
@@ -82,6 +82,45 @@ describe('lifecycle', () => {
         expect(result.value).toMatch({
             exitCode: 1,
             stderr: 'found: the argument "--frobnicate", which names no transport and no option\nwhy: an editor starts the server with one transport, and an argument it cannot read would be ignored in silence\nfix: pass --stdio (the default), --node-ipc, --socket=PORT or --pipe=NAME\nread: hoverfly-lsp --help\n',
+            stdout: '',
+        });
+    });
+
+    test('reads every transport and what a client appends, and refuses only the argument after them', async () => {
+        // Given - each argument an editor may pass, then one that none passes
+        const result = await integration.call(
+            async () =>
+                await hoverflyLsp([
+                    '--stdio',
+                    '--node-ipc',
+                    '--socket',
+                    '6009',
+                    '--socket=6009',
+                    '--pipe',
+                    '--pipe=hoverfly',
+                    '--clientProcessId',
+                    '4242',
+                    '--clientProcessId=4242',
+                    '--frobnicate',
+                ]),
+        );
+
+        // Then - the refusal names the last one, since those before it are all read
+        expect(result.value).toMatch({
+            exitCode: 1,
+            stderr: 'found: the argument "--frobnicate", which names no transport and no option\nwhy: an editor starts the server with one transport, and an argument it cannot read would be ignored in silence\nfix: pass --stdio (the default), --node-ipc, --socket=PORT or --pipe=NAME\nread: hoverfly-lsp --help\n',
+            stdout: '',
+        });
+    });
+
+    test.each(['port6009', '6009port'])('refuses %s, a number with letters', async (argument) => {
+        // Given - a port that is not only digits
+        const result = await integration.call(async () => await hoverflyLsp([argument]));
+
+        // Then - it is refused by name, with exit 1
+        expect(result.value).toMatch({
+            exitCode: 1,
+            stderr: `found: the argument "${argument}", which names no transport and no option\nwhy: an editor starts the server with one transport, and an argument it cannot read would be ignored in silence\nfix: pass --stdio (the default), --node-ipc, --socket=PORT or --pipe=NAME\nread: hoverfly-lsp --help\n`,
             stdout: '',
         });
     });
