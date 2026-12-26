@@ -23,13 +23,24 @@
         "lint:fix": "typescript fix"
     },
     "devDependencies": {
-        "@jterrazz/documentation": "^1.2.0",
-        "@jterrazz/test": "^19.3.0",
-        "@jterrazz/typescript": "^13.0.0",
-        "@types/node": "^25.9.9",
-        "glob": "^13.0.6",
-        "vitest": "^5.0.5",
-        "vscode-languageserver-protocol": "^3.18.4"
+        "@jterrazz/documentation": "^1.2.1",
+        "@jterrazz/test": "^19.5.0",
+        "@jterrazz/typescript": "^13.2.0",
+        "@types/node": "^24.19.5",
+        "glob": "^15.0.3",
+        "vitest": "^5.1.2",
+        "vscode-languageserver-protocol": "^3.18.7"
+    },
+    "overrides": {
+        "@stryker-mutator/core": {
+            "minimatch": "^11.0.8"
+        },
+        "@vscode/vsce": {
+            "minimatch": "^11.0.8"
+        },
+        "typed-rest-client": {
+            "qs": "^6.16.1"
+        }
     },
     "engines": {
         "node": ">=24"

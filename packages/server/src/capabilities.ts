@@ -14,6 +14,7 @@ const COMPLETION_TRIGGER_CHARACTERS = ['"', '{', '.', '#', '@', "'", '('] as con
 // emits indices into them, so a retyped copy would shift every color.
 const SEMANTIC_TOKENS_LEGEND: SemanticTokensLegend = {
     tokenTypes: [...SEMANTIC_TOKEN_TYPES],
+    // Stryker disable next-line ArrayDeclaration: the analysis package defines no modifier today, so its array is the empty one
     tokenModifiers: [...SEMANTIC_TOKEN_MODIFIERS],
 };
 

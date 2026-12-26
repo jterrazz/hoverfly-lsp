@@ -13,5 +13,6 @@ its own `studio.config.ts`, and the root one holds the exceptions.
 | `research/` is kept as written                                | The decisions quote it                                                               |
 | Packages depend on each other with `*`                        | npm workspaces have no `workspace:*`                                                 |
 | `editors/claude-code/bin/launch.mjs` is declared as used      | Claude Code starts it from `.lsp.json`, which the unused-code check cannot see       |
+| `overrides` in the root `package.json`                        | Development tools pin a flawed `minimatch` or `qs`. Drop each once they move         |
 
 The library itself is built the usual way, with `typescript build`.
