@@ -1,10 +1,9 @@
-import { getLanguageService } from 'vscode-json-languageservice';
 import type {
     CompletionsCollector,
+    JSONDocument,
     JSONPath,
     JSONWorkerContribution,
 } from 'vscode-json-languageservice';
-import type { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { MATCHER_SPECS } from '../registry/matchers.js';
 import type { MatcherSpec } from '../registry/matchers.js';
@@ -30,16 +29,14 @@ import {
 
 type Hover = ReturnType<JSONWorkerContribution['getInfoContribution']>;
 type PropertyCompletionArguments = Parameters<JSONWorkerContribution['collectPropertyCompletions']>;
-type ResolveDocument = (uri: string) => TextDocument | undefined;
+type ResolveDocument = (uri: string) => JSONDocument | undefined;
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the library runs the schema hover only when a contribution answers no promise (`if (promise)`), which its own type does not admit
 const NO_HOVER = undefined as unknown as Hover;
 
 function modelOf(uri: string, resolveDocument: ResolveDocument): SimulationModel | undefined {
     const document = resolveDocument(uri);
-    // outside: the contribution API hands a URI and a path, never the AST the service already
-    // parsed, so the model is built from a re-parse.
-    return document === undefined ? undefined : buildSimulationModelFromText(document);
+    return document === undefined ? undefined : buildSimulationModel(document);
 }
 
 // outside: the library passes no hovered value, so the matcher name is read back from the document
@@ -126,7 +123,7 @@ function specForName(name: string, isBody: boolean): MatcherSpec | undefined {
 function matcherNameAt(
     uri: string,
     location: JSONPath,
-    resolveDocument: (uri: string) => TextDocument | undefined,
+    resolveDocument: ResolveDocument,
 ): string | undefined {
     const document = resolveDocument(uri);
     if (!document) {
@@ -140,7 +137,7 @@ function matcherNameAt(
 function matcherIsExactOrDefault(
     uri: string,
     location: JSONPath,
-    resolveDocument: (uri: string) => TextDocument | undefined,
+    resolveDocument: ResolveDocument,
 ): boolean {
     const document = resolveDocument(uri);
     if (!document) {
@@ -150,14 +147,7 @@ function matcherIsExactOrDefault(
     return matcher === undefined || matcher === '' || matcher.toLowerCase() === 'exact';
 }
 
-const parserOnly = getLanguageService({});
-
-function buildSimulationModelFromText(document: TextDocument): SimulationModel {
-    return buildSimulationModel(parserOnly.parseJSONDocument(document));
-}
-
-function readStringAtPath(document: TextDocument, path: JSONPath): string | undefined {
-    const parsed = parserOnly.parseJSONDocument(document);
+function readStringAtPath(parsed: JSONDocument, path: JSONPath): string | undefined {
     let node = parsed.root;
     for (const segment of path) {
         if (!node) {

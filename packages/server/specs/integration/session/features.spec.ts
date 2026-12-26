@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
     CompletionRequest,
+    DidCloseTextDocumentNotification,
     HoverRequest,
     SemanticTokensRequest,
 } from 'vscode-languageserver-protocol/node';
@@ -220,6 +221,27 @@ describe('features', () => {
             'TRACE',
             'PATCH',
         ]);
+    });
+
+    test('reads the new matcher when a file reopens at version 1', async () => {
+        // Given - the same URI and version, with the method changed from exact to regex
+        const uri = 'file:///reopened.hoverfly.json';
+        const exact = `{"data":{"pairs":[{"request":{"method":[{"matcher":"exact","value":"GET"}]},"response":{"status":200}}]},"meta":{"schemaVersion":"v5.3"}}`;
+        const regex = exact.replace('exact', 'regex');
+        const result = await integration.call(async () => {
+            await using lsp = await initialized(PUSH);
+            const first = await labelsAt(lsp, uri, exact, exact.indexOf('GET') + 1);
+            const cleared = lsp.published(uri);
+            await lsp.connection.sendNotification(DidCloseTextDocumentNotification.type, {
+                textDocument: { uri },
+            });
+            await cleared;
+            const second = await labelsAt(lsp, uri, regex, regex.indexOf('GET') + 1);
+            return [first.includes('GET'), second.includes('GET')];
+        });
+
+        // Then - only the first open offers HTTP methods
+        expect(result.value).toMatch([true, false]);
     });
 
     test('completes a requiresState key another pair sets', async () => {

@@ -60,6 +60,14 @@ Each step has a folder in `packages/analysis/src/`. `service.ts` joins them.
 Two have notes beside the code: [adding a family of rules](../../packages/analysis/src/semantic/README.md)
 and [what hover and completion say](../../packages/analysis/src/contributions/README.md).
 
+## One JSON tree per open document
+
+Diagnostics, colors, hover and completion can share a tree while the version and text stay the
+same. Each request keeps its own view of the text while the schema loads. The service uses weak
+references so the runtime can reclaim closed documents and even the trees of idle open files.
+The next request rebuilds a missing tree. Reopening at the same URI and version starts fresh.
+Changing settings creates a new service and checks the open files again.
+
 ## A message is written once
 
 `HF201`'s severity and words are in `semantic/catalog.data.ts`, and nowhere else. A rule asks for them
