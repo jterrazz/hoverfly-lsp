@@ -11,7 +11,7 @@ import type {
 } from 'vscode-json-languageservice';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 
-import { createHoverflyContribution } from './contributions/hoverfly-contribution.js';
+import { createHoverflyContribution, SCHEMA_HOVER } from './contributions/hoverfly-contribution.js';
 import { getTemplateCompletions } from './contributions/template-completion.js';
 import { getTemplateHover } from './contributions/template-hover.js';
 import { hasHoverflyFilename, isHoverflySimulationAst } from './fingerprint.js';
@@ -129,6 +129,7 @@ export function createHoverflyLanguageService(
     // invariant: closing the document releases its snapshot. A second open starts fresh even if
     // the editor reuses the same URI and version.
     const snapshots = new WeakMap<TextDocument, Snapshot>();
+    const schema = jsonServiceWith([]);
     const service = jsonServiceWith([
         createHoverflyContribution(settings, () => requestedTree.getStore()),
         ...contributions,
@@ -170,12 +171,14 @@ export function createHoverflyLanguageService(
         },
         doHover: async (document, position, jsonDocument) => {
             const { normalized, parsed } = opened(document, jsonDocument);
-            return (
+            const hover =
                 getTemplateHover(normalized, parsed, position) ??
                 (await requestedTree.run(parsed, () =>
                     service.doHover(normalized, position, parsed),
-                ))
-            );
+                ));
+            return hover?.contents === SCHEMA_HOVER
+                ? await schema.doHover(normalized, position, parsed)
+                : hover;
         },
     };
 }

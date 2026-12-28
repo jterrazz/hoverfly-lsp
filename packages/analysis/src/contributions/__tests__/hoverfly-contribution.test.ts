@@ -47,12 +47,12 @@ describe('hoverfly-contribution', () => {
         },
     );
 
-    test('hovers nothing on a matcher name it cannot read', () => {
+    test('leaves a matcher name it cannot read to the schema', async () => {
         // Given - a contribution whose service holds no document
         // Then - what it offers or hovers on
         const contribution = createHoverflyContribution({}, () => undefined);
-        expect(
-            contribution.getInfoContribution?.('file:///unseen.json', [
+        await expect(
+            contribution.getInfoContribution('file:///unseen.json', [
                 'data',
                 'pairs',
                 0,
@@ -61,6 +61,6 @@ describe('hoverfly-contribution', () => {
                 0,
                 'matcher',
             ]),
-        ).toBeUndefined();
+        ).resolves.toStrictEqual([]);
     });
 });

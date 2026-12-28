@@ -31,8 +31,10 @@ type Hover = ReturnType<JSONWorkerContribution['getInfoContribution']>;
 type PropertyCompletionArguments = Parameters<JSONWorkerContribution['collectPropertyCompletions']>;
 type ResolveDocument = (uri: string) => JSONDocument | undefined;
 
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the library runs the schema hover only when a contribution answers no promise (`if (promise)`), which its own type does not admit
-const NO_HOVER = undefined as unknown as Hover;
+// outside: the contribution API requires a promise even when it has no answer. The service
+// recognises this exact empty response and asks the schema for the field's documentation.
+export const SCHEMA_HOVER: Awaited<Hover> = [];
+const NO_HOVER = Promise.resolve(SCHEMA_HOVER);
 
 function modelOf(uri: string, resolveDocument: ResolveDocument): SimulationModel | undefined {
     const document = resolveDocument(uri);
