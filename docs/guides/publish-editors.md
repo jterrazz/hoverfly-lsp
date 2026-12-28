@@ -35,6 +35,10 @@ nothing.
 
 You need JDK 21. Raise `pluginVersion` in `editors/intellij/plugin/gradle.properties`.
 
+If you regenerate the Gradle wrapper, remove the obsolete ShellCheck directives from the
+generated launcher. Run `shellcheck gradlew` with ShellCheck 0.12 or later and verify
+`./gradlew --version` from the plugin folder.
+
 ```bash
 npm run build
 cd editors/intellij/plugin
