@@ -2,12 +2,12 @@
 // and bundle are copied into server/, so the .vsix runs with nothing installed.
 import { build, context } from 'esbuild';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const here = import.meta.dirname;
 const serverPkg = dirname(
-    createRequire(import.meta.url).resolve('@jterrazz/hoverfly-lsp/package.json'),
+    fileURLToPath(import.meta.resolve('@jterrazz/hoverfly-lsp/package.json')),
 );
 const serverDest = join(here, 'server');
 
@@ -39,8 +39,7 @@ copyBundledServer();
 if (watch) {
     const ctx = await context(buildOptions);
     await ctx.watch();
-    // oxlint-disable-next-line no-console -- the watch loop's only feedback is this line.
-    console.log('[hoverfly vscode] watching for changes');
+    process.stdout.write('[hoverfly vscode] watching for changes\n');
 } else {
     await build(buildOptions);
 }

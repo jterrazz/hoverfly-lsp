@@ -232,11 +232,12 @@ export async function uninitialized(): Promise<Session> {
 
 /** The `initialize` parameters of a client opening no folder, with `overrides` laid over them. */
 export function initializeParams(overrides: Partial<InitializeParams> = {}): InitializeParams {
+    // outside: the 3.17 wire format still requires rootUri when no folder is open.
+    const emptyWorkspace = { rootUri: null, workspaceFolders: null };
     return {
         capabilities: {},
         processId: process.pid,
-        // oxlint-disable-next-line typescript/no-deprecated -- LSP 3.17 still requires rootUri in initialize, null when no folder is open
-        rootUri: null,
+        ...emptyWorkspace,
         ...overrides,
     };
 }

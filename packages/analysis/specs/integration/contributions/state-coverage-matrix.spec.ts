@@ -73,8 +73,7 @@ describe('state-coverage-matrix', () => {
                 label: 'auth',
             },
             {
-                // oxlint-disable-next-line no-template-curly-in-string -- an LSP snippet placeholder, the text the completion inserts
-                insertText: '"sequence:${1:name}": "$2"',
+                insertText: `"sequence:\${1:name}": "$2"`,
                 label: 'sequence:',
             },
         ]);
