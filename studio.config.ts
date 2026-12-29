@@ -14,12 +14,10 @@ export default defineConfig({
         },
         oxfmt: {
             ignore: {
-                'schemas/schemastore-submission/**':
-                    "the ready-to-submit SchemaStore bundle, byte-identical to what SchemaStore's own checks run",
-                'schemas/upstream/**':
+                'schemas/schemastore-submission/**/*.json':
+                    'the JSON bundle checked for submission to SchemaStore',
+                'schemas/upstream/schema.json':
                     "a verbatim copy of Hoverfly's official schema, kept byte-identical so the drift diff against upstream stays meaningful",
-                'testdata/**':
-                    'the diagnostic corpus: a fixture is mis-shaped on purpose and a golden is compared byte for byte',
             },
         },
         roots: {

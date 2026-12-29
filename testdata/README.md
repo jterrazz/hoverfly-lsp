@@ -42,9 +42,9 @@ fixture); a missing code means a validator gap (report it; do not paper over).
 
 ## Counts (this revision)
 
-| | valid | invalid (= goldens) |
-|---|---|---|
-| **total** | **60** | **131** |
+|           | valid  | invalid (= goldens) |
+| --------- | ------ | ------------------- |
+| **total** | **60** | **131**             |
 
 Invalid per domain: globalactions 3, hf1xx 3, hf2xx 12, hf3xx 7, hf4xx 1, hf5xx 10, hf6xx 1,
 matcher-syntax 8, matchers 27, meta 5, parse 1, response 5, state 4, structure 6, templating 30,

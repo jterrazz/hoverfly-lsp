@@ -40,10 +40,10 @@ intentionally invalid (see [Validity invariant](#validity-invariant)).
   bracket pair `⟦⟧` (default/anonymous marker) or `⟦name⟧` (named, for multi-marker files). The
   bracket is a normal character inside a JSON string, so the document stays valid JSON once stripped.
 - Place the marker so the **stripped** text is still meaningful. Two idioms:
-  - empty insertion point: `"matcher": "⟦⟧"` strips to `"matcher": ""` (cursor between quotes);
-  - cursor-before-token: `"matcher": "⟦⟧regex"` strips to `"matcher": "regex"` (cursor at the
-    start of an existing valid token). Use this when an empty value would itself be a diagnostic
-    (e.g. `schemaVersion`, which must be non-empty to keep the simulation fingerprint).
+    - empty insertion point: `"matcher": "⟦⟧"` strips to `"matcher": ""` (cursor between quotes);
+    - cursor-before-token: `"matcher": "⟦⟧regex"` strips to `"matcher": "regex"` (cursor at the
+      start of an existing valid token). Use this when an empty value would itself be a diagnostic
+      (e.g. `schemaVersion`, which must be non-empty to keep the simulation fingerprint).
 
 ### Validity invariant
 
@@ -56,10 +56,10 @@ completion, put the fixture under a `.../broken/` subdir and the validity check 
 
 ```jsonc
 {
-  // the diagnostics of the marker-stripped fixture: `[]`, by the validity invariant; absent under broken/
-  "diagnostics": [],
-  // keyed by marker name, the single unnamed ⟦⟧ marker under "": the list as the editor shows it
-  "markers": { "": [{ "kind": "EnumMember", "label": "exact" }] }
+    // the diagnostics of the marker-stripped fixture: `[]`, by the validity invariant; absent under broken/
+    "diagnostics": [],
+    // keyed by marker name, the single unnamed ⟦⟧ marker under "": the list as the editor shows it
+    "markers": { "": [{ "kind": "EnumMember", "label": "exact" }] },
 }
 ```
 
