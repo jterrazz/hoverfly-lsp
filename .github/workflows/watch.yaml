@@ -22,7 +22,7 @@ jobs:
         runs-on: ubuntu-26.04-arm
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
             - name: Read pinned commit from provenance.ts
               id: pin
@@ -73,7 +73,7 @@ jobs:
                     actual="$(curl -fsSL "https://raw.githubusercontent.com/SpectoLabs/hoverfly/master/$f" | sha256sum | awk '{print $1}')"
                     if [ "$expected" != "$actual" ]; then
                       drift=true
-                      printf -- '- `%s`\n    - baseline: `%s`\n    - master:   `%s`\n' "$f" "$expected" "$actual" >> /tmp/sources.diff
+                      printf -- "- \`%s\`\n    - baseline: \`%s\`\n    - master:   \`%s\`\n" "$f" "$expected" "$actual" >> /tmp/sources.diff
                       echo "DRIFT: $f"
                     else
                       echo "ok: $f"
@@ -120,7 +120,7 @@ jobs:
 
             - name: Create or refresh the drift issue
               if: steps.schema.outputs.drift == 'true' || steps.sources.outputs.drift == 'true'
-              uses: actions/github-script@v7
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
               with:
                   script: |
                       const fs = require('node:fs');
