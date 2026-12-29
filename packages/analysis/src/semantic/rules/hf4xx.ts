@@ -64,8 +64,8 @@ function buildStateFlowIndex(model: SimulationModel): StateFlowIndex {
 
 // invariant: a key required and set in the same pair alone still warns: the response that sets it
 // fires after the match, so on first encounter the state is unset.
-/** HF401: a required state key no transitionsState sets, one warning per occurrence, on its key. */
-export const hf401RequiresNeverSet: SemanticRule = {
+/** invariant: HF401 marks every required key that no `transitionsState` sets, once per occurrence. */
+const hf401RequiresNeverSet: SemanticRule = {
     run(context: RuleContext): Diagnostic[] {
         const index = buildStateFlowIndex(context.model);
         const diagnostics: Diagnostic[] = [];
@@ -91,8 +91,8 @@ export const hf401RequiresNeverSet: SemanticRule = {
     },
 };
 
-/** HF402: a transitioned state key nothing requires, one note per occurrence, on its key. */
-export const hf402TransitionsNeverRequired: SemanticRule = {
+/** invariant: HF402 reports each occurrence of a key that is set but never required. */
+const hf402TransitionsNeverRequired: SemanticRule = {
     run(context: RuleContext): Diagnostic[] {
         const index = buildStateFlowIndex(context.model);
         const diagnostics: Diagnostic[] = [];
@@ -114,8 +114,8 @@ export const hf402TransitionsNeverRequired: SemanticRule = {
     },
 };
 
-/** HF403: a removesState entry no transitionsState sets, one note per entry. */
-export const hf403RemovesNeverSet: SemanticRule = {
+/** invariant: HF403 reports each `removesState` entry that no `transitionsState` sets. */
+const hf403RemovesNeverSet: SemanticRule = {
     run(context: RuleContext): Diagnostic[] {
         const index = buildStateFlowIndex(context.model);
         const diagnostics: Diagnostic[] = [];

@@ -30,16 +30,15 @@ function isAstNode(target: ASTNode | Range): target is ASTNode {
 /** A target for a diagnostic range: either an AST node (span = offset..offset+length) or a Range. */
 export type RangeTarget = ASTNode | Range;
 
-/** Convert an AST node's offset/length span to an LSP Range via the document. */
-export function nodeRange(document: TextDocument, node: ASTNode): Range {
+/** outside: LSP positions use lines and characters. The AST supplies offsets and lengths. */
+function nodeRange(document: TextDocument, node: ASTNode): Range {
     return {
         start: document.positionAt(node.offset),
         end: document.positionAt(node.offset + node.length),
     };
 }
 
-/** Resolve a {@link RangeTarget} to a concrete Range. */
-export function resolveRange(document: TextDocument, target: RangeTarget): Range {
+function resolveRange(document: TextDocument, target: RangeTarget): Range {
     return isAstNode(target) ? nodeRange(document, target) : target;
 }
 
