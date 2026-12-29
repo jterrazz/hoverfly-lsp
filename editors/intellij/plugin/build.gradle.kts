@@ -2,8 +2,8 @@ import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
-    kotlin("jvm") version "2.3.21"
-    id("org.jetbrains.intellij.platform") version "2.16.0"
+    kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = providers.gradleProperty("pluginGroup").get()
@@ -96,7 +96,7 @@ val bundledServerDir = layout.buildDirectory.dir("bundledServer")
 
 // Copies cli.cjs into <bundledServer>/server/cli.cjs. The base dir is added as a
 // resource root, so it is packaged at `server/cli.cjs` inside the plugin jar.
-val bundleServer by tasks.registering(Copy::class) {
+val bundleServer = tasks.register<Copy>("bundleServer") {
     from(serverBundle)
     into(bundledServerDir.map { it.dir("server") })
     doFirst {
