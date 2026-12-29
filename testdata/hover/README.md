@@ -55,10 +55,10 @@ start of the token: `"matcher": "⟦⟧jwt"` strips to `"matcher": "jwt"` with t
 
 ```jsonc
 {
-  // the diagnostics of the marker-stripped fixture: `[]`, by the validity invariant; absent under broken/
-  "diagnostics": [],
-  // keyed by marker name, the single unnamed ⟦⟧ marker under "": the rendered Markdown, whole ("" when none)
-  "markers": { "": "### `jwt` matcher\n\n..." }
+    // the diagnostics of the marker-stripped fixture: `[]`, by the validity invariant; absent under broken/
+    "diagnostics": [],
+    // keyed by marker name, the single unnamed ⟦⟧ marker under "": the rendered Markdown, whole ("" when none)
+    "markers": { "": "### `jwt` matcher\n\n..." },
 }
 ```
 

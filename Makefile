@@ -26,7 +26,7 @@ lint: node_modules/.install docs
 	npm run lint
 
 fix: build
-	npx typescript fix
+	npm run lint:fix
 
 test: build
 	npx typescript test
