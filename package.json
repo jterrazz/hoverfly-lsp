@@ -27,7 +27,7 @@
         "@jterrazz/test": "^19.5.1",
         "@jterrazz/typescript": "^13.2.1",
         "@types/node": "^24.19.5",
-        "glob": "^15.0.19",
+        "glob": "^15.0.20",
         "vitest": "^5.1.2",
         "vscode-languageserver-protocol": "^3.18.7"
     },
